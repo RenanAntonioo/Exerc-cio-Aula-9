@@ -1,12 +1,46 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-
+import { Component, inject, PLATFORM_ID } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+ 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [CommonModule],
   templateUrl: './app.html',
-  styleUrl: './app.css'
 })
 export class App {
-  protected readonly title = signal('tarefas-pwa');
+ 
+  tarefas: string[] = [];
+ 
+  platformId = inject(PLATFORM_ID);
+ 
+  constructor() {
+ 
+    if (isPlatformBrowser(this.platformId)) {
+ 
+      const dados = localStorage.getItem('tarefas');
+ 
+      if (dados) {
+        this.tarefas = JSON.parse(dados);
+      }
+ 
+    }
+  }
+ 
+  adicionar(valor: string) {
+ 
+    const texto = valor.trim();
+ 
+    if (!texto) return;
+ 
+    this.tarefas.push(texto);
+ 
+    if (isPlatformBrowser(this.platformId)) {
+ 
+      localStorage.setItem(
+        'tarefas',
+        JSON.stringify(this.tarefas)
+      );
+ 
+    }
+  }
 }
+ 
